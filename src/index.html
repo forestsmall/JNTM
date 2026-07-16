@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JNTM 桌面宠物</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="pet-container">
+    <div id="pet-wrapper">
+      <img id="pet-image" src="../assets/pet.png" alt="JNTM宠物" draggable="false" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div id="img-error" style="display:none; flex-direction:column; align-items:center; justify-content:center; color:#888; font-size:12px; width:100%; height:100%; text-align:center;">
+        <div style="font-size:32px; margin-bottom:8px;">🐔</div>
+        <div>图片加载失败</div>
+        <div style="font-size:10px; margin-top:4px; color:#aaa;">请将宠物图片放入 assets/pet.jpg</div>
+      </div>
+      
+      <!-- 气泡对话框 -->
+      <div id="bubble" class="bubble hidden">
+        <span id="bubble-text">你好鸭！</span>
+        <div class="bubble-tail"></div>
+      </div>
+
+      <!-- 控制菜单 -->
+      <div id="menu" class="menu hidden">
+        <button data-action="idle">待机</button>
+        <button data-action="walk">游走</button>
+        <button data-action="jump">跳跃</button>
+        <div class="menu-row">
+          <button data-action="dance">跳舞</button>
+          <button id="music-toggle" class="music-btn muted" title="音乐已关">♪</button>
+        </div>
+        <button data-action="sit">坐下</button>
+        <button data-action="sleep">睡觉</button>
+      </div>
+    </div>
+    
+    <!-- 拖拽手柄区域（顶部小条） -->
+    <div id="drag-handle" title="拖拽移动"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

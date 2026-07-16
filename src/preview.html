@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JNTM 桌面宠物 - 预览</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 预览模式样式覆盖 */
+    body { background: #f5f5f5 !important; }
+    #pet-container {
+      background: rgba(255,255,255,0.8);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      width: 220px;
+      height: 300px;
+      margin: 50px auto;
+    }
+    .preview-info {
+      text-align: center;
+      font-family: 'Microsoft YaHei', sans-serif;
+      color: #666;
+      padding: 20px;
+    }
+    .preview-info h2 { margin-bottom: 10px; color: #333; }
+    .preview-info p { font-size: 14px; margin: 5px 0; }
+    .preview-tip {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 10px 15px;
+      margin: 10px auto;
+      max-width: 400px;
+      font-size: 13px;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-info">
+    <h2>JNTM 桌面宠物 - 预览模式</h2>
+    <p>这是浏览器预览，用于调试 CSS 动画和交互效果</p>
+    <div class="preview-tip">
+      提示：拖拽功能在浏览器中无法移动窗口，仅作演示。<br>
+      完整体验请使用 <code>npm start</code> 运行 Electron 版本。
+    </div>
+  </div>
+
+  <div id="pet-container">
+    <div id="pet-wrapper">
+      <img id="pet-image" src="../assets/pet.jpg" alt="JNTM宠物" draggable="false" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div id="img-error" style="display:none; flex-direction:column; align-items:center; justify-content:center; color:#888; font-size:12px; width:100%; height:100%; text-align:center;">
+        <div style="font-size:32px; margin-bottom:8px;">🐔</div>
+        <div>图片加载失败</div>
+        <div style="font-size:10px; margin-top:4px; color:#aaa;">请将宠物图片放入 assets/pet.jpg</div>
+      </div>
+      
+      <!-- 气泡对话框 -->
+      <div id="bubble" class="bubble hidden">
+        <span id="bubble-text">你好鸭！</span>
+        <div class="bubble-tail"></div>
+      </div>
+    </div>
+    
+    <!-- 拖拽手柄区域（顶部小条） -->
+    <div id="drag-handle" title="拖拽移动"></div>
+    
+    <!-- 控制菜单 -->
+    <div id="menu" class="menu hidden">
+      <button data-action="idle">待机</button>
+      <button data-action="walk">游走</button>
+      <button data-action="jump">跳跃</button>
+      <button data-action="dance">跳舞</button>
+      <button data-action="sit">坐下</button>
+      <button data-action="sleep">睡觉</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

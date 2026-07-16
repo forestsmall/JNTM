@@ -1,0 +1,29 @@
+{
+  "name": "jntm-desktop-pet",
+  "version": "1.0.0",
+  "description": "JNTM 桌面宠物 - 鸡你太美",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/launch.js",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "preview": "node src/launch.js --preview"
+  },
+  "author": "JNTM Fan",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.0"
+  },
+  "build": {
+    "appId": "com.jntm.pet",
+    "productName": "JNTM桌面宠物",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico"
+    }
+  }
+}

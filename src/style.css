@@ -1,0 +1,310 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+
+#pet-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: grab;
+}
+
+#pet-container:active {
+  cursor: grabbing;
+}
+
+#pet-wrapper {
+  position: relative;
+  width: 180px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+#pet-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  pointer-events: all;
+}
+
+/* ========== 动画状态 ========== */
+
+/* 待机 - 呼吸 */
+#pet-wrapper.anim-idle #pet-image {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.03) translateY(-3px); }
+}
+
+/* 走路 - 左右摆动 */
+#pet-wrapper.anim-walk #pet-image {
+  animation: walkBob 0.6s ease-in-out infinite;
+}
+
+@keyframes walkBob {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-5px); }
+}
+
+/* 跳跃 */
+#pet-wrapper.anim-jump #pet-image {
+  animation: jump 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes jump {
+  0% { transform: scale(1) translateY(0) rotate(0); }
+  30% { transform: scale(0.9) translateY(5px) rotate(-5deg); }
+  60% { transform: scale(1.1) translateY(-40px) rotate(5deg); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+
+/* 跳舞 */
+#pet-wrapper.anim-dance #pet-image {
+  animation: dance 0.5s ease-in-out infinite;
+}
+
+@keyframes dance {
+  0% { transform: rotate(-8deg) scale(1); }
+  25% { transform: rotate(0deg) scale(1.05) translateY(-5px); }
+  50% { transform: rotate(8deg) scale(1); }
+  75% { transform: rotate(0deg) scale(1.05) translateY(-5px); }
+  100% { transform: rotate(-8deg) scale(1); }
+}
+
+/* 坐下 */
+#pet-wrapper.anim-sit #pet-image {
+  animation: sit 0.5s ease forwards;
+}
+
+@keyframes sit {
+  0% { transform: scale(1) translateY(0); }
+  100% { transform: scale(0.95) translateY(10px); }
+}
+
+/* 睡觉 */
+#pet-wrapper.anim-sleep #pet-image {
+  animation: sleep 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)) brightness(0.9);
+}
+
+@keyframes sleep {
+  0%, 100% { transform: scale(1) translateY(0) rotate(0); }
+  25% { transform: scale(1.02) translateY(-2px) rotate(1deg); }
+  75% { transform: scale(1.02) translateY(-2px) rotate(-1deg); }
+}
+
+/* 点击反馈 */
+#pet-wrapper.anim-click #pet-image {
+  animation: clickReact 0.5s ease-out;
+}
+
+@keyframes clickReact {
+  0% { transform: scale(1); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+  30% { transform: scale(1.15) rotate(-10deg); filter: drop-shadow(0 0 20px rgba(255,100,100,0.6)) brightness(1.1); }
+  60% { transform: scale(0.9) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+}
+
+/* 拖拽中 */
+#pet-wrapper.anim-drag #pet-image {
+  transform: scale(1.1) rotate(5deg);
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+}
+
+/* ========== 气泡对话框 ========== */
+
+.bubble {
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #333;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  opacity: 1;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 10;
+}
+
+.bubble.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(5px);
+  pointer-events: none;
+}
+
+.bubble-tail {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid white;
+}
+
+/* ========== 拖拽手柄 ========== */
+
+#drag-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+
+#pet-container:hover #drag-handle {
+  opacity: 1;
+}
+
+/* ========== 控制菜单 ========== */
+
+.menu {
+  position: absolute;
+  top: 50%;
+  right: -40px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 52px;
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 6px 7px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  border: 1px solid rgba(255,255,255,0.3);
+  z-index: 20;
+  transition: opacity 0.3s, transform 0.3s;
+  opacity: 1;
+}
+
+.menu.hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(8px);
+  pointer-events: none;
+}
+
+.menu button {
+  border: none;
+  background: rgba(255,255,255,0.7);
+  color: #444;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.menu button:hover {
+  background: #333;
+  color: white;
+  transform: scale(1.05);
+}
+
+.menu button:active {
+  transform: scale(0.95);
+}
+
+/* 跳舞+音乐开关 同行排列 */
+.menu-row {
+  display: flex;
+  gap: 3px;
+}
+
+.menu-row button[data-action="dance"] {
+  flex: 1;
+}
+
+.music-btn {
+  min-width: 24px !important;
+  padding: 3px 5px !important;
+  font-size: 11px !important;
+  transition: all 0.3s !important;
+}
+
+.music-btn.muted {
+  background: rgba(255,255,255,0.5) !important;
+  color: #bbb !important;
+}
+
+.music-btn.unmuted {
+  background: rgba(255, 200, 50, 0.7) !important;
+  color: #333 !important;
+  box-shadow: 0 0 6px rgba(255, 200, 50, 0.3);
+}
+
+/* ========== 鼠标悬浮效果 ========== */
+
+#pet-image:hover {
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
+}
+
+/* ========== Zzz 动画 (睡觉时) ========== */
+.zzz {
+  position: absolute;
+  color: #888;
+  font-weight: bold;
+  animation: zzzFloat 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes zzzFloat {
+  0% { opacity: 0; transform: translateY(0) translateX(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px) translateX(4px); }
+}
+
+/* ========== 点击特效 - 小鸡上飘 ========== */
+.float-particle {
+  position: absolute;
+  pointer-events: none;
+  font-size: 22px;
+  animation: chickFloat 1s ease-out forwards;
+  z-index: 100;
+}
+
+@keyframes chickFloat {
+  0%   { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
+  20%  { opacity: 1; transform: translateY(-15px) scale(1) rotate(10deg); }
+  60%  { transform: translateY(-40px) scale(1.2) rotate(-10deg); }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.8) rotate(15deg); }
+}
