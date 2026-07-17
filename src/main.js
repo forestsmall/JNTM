@@ -1,15 +1,49 @@
 delete process.env.ELECTRON_RUN_AS_NODE;
 
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 let mainWindow;
 let tray = null;
 
+// 喝水提醒默认设置
+const defaultDrinkSettings = {
+  enabled: true,
+  startTime: '08:30',
+  endTime: '18:00',
+  interval: 30, // 分钟
+  pausePeriods: [['12:30', '14:00']]
+};
+
+// 设置文件路径
+const settingsPath = path.join(app.getPath('userData'), 'drink-settings.json');
+
+// 读取喝水提醒设置
+function loadDrinkSettings() {
+  try {
+    if (fs.existsSync(settingsPath)) {
+      return { ...defaultDrinkSettings, ...JSON.parse(fs.readFileSync(settingsPath, 'utf-8')) };
+    }
+  } catch (e) {
+    console.warn('[Drink] 读取设置失败:', e.message);
+  }
+  return { ...defaultDrinkSettings };
+}
+
+// 保存喝水提醒设置
+function saveDrinkSettings(settings) {
+  try {
+    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
+  } catch (e) {
+    console.warn('[Drink] 保存设置失败:', e.message);
+  }
+}
+
 // 构建托盘菜单（根据开机自启状态动态显示勾选）
 function buildTrayMenu() {
   const isAutoStart = app.getLoginItemSettings().openAtLogin;
+  const drinkSettings = loadDrinkSettings();
 
   return Menu.buildFromTemplate([
     {
@@ -26,11 +60,39 @@ function buildTrayMenu() {
     },
     {
       label: '置顶切换',
-      click: () => {
+      type: 'checkbox',
+      checked: mainWindow ? mainWindow.isAlwaysOnTop() : false,
+      click: (menuItem) => {
         if (mainWindow) {
-          mainWindow.setAlwaysOnTop(!mainWindow.isAlwaysOnTop());
+          mainWindow.setAlwaysOnTop(menuItem.checked);
         }
       }
+    },
+    { type: 'separator' },
+    {
+      label: '喝水提醒',
+      submenu: [
+        {
+          label: drinkSettings.enabled ? '✓ 已开启提醒' : '开启提醒',
+          click: () => {
+            const settings = loadDrinkSettings();
+            settings.enabled = !settings.enabled;
+            saveDrinkSettings(settings);
+            tray.setContextMenu(buildTrayMenu());
+            if (mainWindow) {
+              mainWindow.webContents.send('drink-toggle', settings.enabled);
+            }
+          }
+        },
+        {
+          label: '提醒设置...',
+          click: () => {
+            if (mainWindow) {
+              mainWindow.webContents.send('drink-open-settings');
+            }
+          }
+        }
+      ]
     },
     { type: 'separator' },
     {
@@ -151,4 +213,20 @@ ipcMain.on('set-position', (event, pos) => {
   if (mainWindow) {
     mainWindow.setPosition(pos.x, pos.y);
   }
+});
+
+// 喝水提醒 IPC
+ipcMain.handle('get-drink-settings', () => {
+  return loadDrinkSettings();
+});
+
+ipcMain.handle('save-drink-settings', (event, settings) => {
+  saveDrinkSettings(settings);
+  tray.setContextMenu(buildTrayMenu());
+  return true;
+});
+
+// 喝水提醒开启/关闭时重建托盘菜单
+ipcMain.on('drink-status-updated', () => {
+  tray.setContextMenu(buildTrayMenu());
 });

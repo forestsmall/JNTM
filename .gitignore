@@ -1,6 +1,8 @@
 node_modules/
 dist/win-unpacked/
 dist/builder-debug.yml
+dist/*.exe
+dist/*.blockmap
 *.log
 .DS_Store
 Thumbs.db

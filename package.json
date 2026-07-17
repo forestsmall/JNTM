@@ -1,6 +1,6 @@
 {
   "name": "jntm-desktop-pet",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "JNTM 桌面宠物 - 鸡你太美",
   "main": "src/main.js",
   "scripts": {

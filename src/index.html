@@ -10,6 +10,11 @@
   <div id="pet-container">
     <div id="pet-wrapper">
       <img id="pet-image" src="../assets/pet.png" alt="JNTM宠物" draggable="false" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      
+      <!-- 视频播放 Canvas（用于打篮球等视频动作） -->
+      <canvas id="pet-canvas" style="display:none;"></canvas>
+      <video id="pet-video" style="display:none;" preload="auto" loop muted playsinline></video>
+      
       <div id="img-error" style="display:none; flex-direction:column; align-items:center; justify-content:center; color:#888; font-size:12px; width:100%; height:100%; text-align:center;">
         <div style="font-size:32px; margin-bottom:8px;">🐔</div>
         <div>图片加载失败</div>
@@ -33,11 +38,59 @@
         </div>
         <button data-action="sit">坐下</button>
         <button data-action="sleep">睡觉</button>
+        <button data-action="basketball">🏀 打篮球</button>
+      </div>
+
+      <!-- 喝水提醒弹窗 -->
+      <div id="drink-popup" class="drink-popup hidden">
+        <button id="drink-yes">喝啦</button>
+        <button id="drink-no">还没</button>
       </div>
     </div>
-    
+
     <!-- 拖拽手柄区域（顶部小条） -->
     <div id="drag-handle" title="拖拽移动"></div>
+  </div>
+
+  <!-- 喝水提醒设置弹窗 -->
+  <div id="drink-settings-overlay" class="settings-overlay hidden">
+    <div class="settings-dialog">
+      <div class="settings-header">
+        <h2>喝水提醒设置</h2>
+        <button class="settings-close" id="settings-close-btn">&times;</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-row">
+          <label>开始时间</label>
+          <input type="time" id="drink-start-time" value="08:30">
+        </div>
+        <div class="settings-row">
+          <label>结束时间</label>
+          <input type="time" id="drink-end-time" value="18:00">
+        </div>
+        <div class="settings-row">
+          <label>提醒间隔</label>
+          <div class="interval-input">
+            <button class="interval-btn" id="interval-minus">&minus;</button>
+            <input type="number" id="drink-interval" value="30" min="1" max="60">
+            <button class="interval-btn" id="interval-plus">+</button>
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <label>暂停时间段</label>
+            <button class="add-period-btn" id="add-period-btn">+ 添加</button>
+          </div>
+          <div id="pause-periods-list" class="pause-periods-list"></div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button class="btn-reset" id="settings-reset-btn">恢复默认</button>
+        <button class="btn-cancel" id="settings-cancel-btn">取消</button>
+        <button class="btn-save" id="settings-save-btn">保存</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
